@@ -1,0 +1,12 @@
+{
+  "name": "stored-up",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bible verse memorization PWA with spaced repetition. No build step, no dependencies.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "icons": "node scripts/make-icons.js",
+    "serve": "python3 -m http.server 8000"
+  }
+}
