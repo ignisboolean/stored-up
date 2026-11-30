@@ -1,6 +1,6 @@
 {
   "name": "stored-up",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Bible verse memorization PWA with spaced repetition. No build step, no dependencies.",
   "type": "module",

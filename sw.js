@@ -1,7 +1,7 @@
 // Service worker: caches the whole app for offline use.
 // Bump VERSION on every deploy (and in js/version.js) so clients pick up the new files.
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const CACHE = `stored-up-${VERSION}`;
 
 const ASSETS = [

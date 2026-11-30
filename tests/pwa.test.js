@@ -104,3 +104,11 @@ test('UI code uses fill() instead of native replaceChildren (which renders null 
     assert.ok(!/\.replaceChildren\(/.test(read(f)), `${f} uses replaceChildren`);
   }
 });
+
+test('every JS file parses (UI files are not imported by other tests)', async () => {
+  const { spawnSync } = await import('node:child_process');
+  for (const f of [...walk('js'), 'sw.js', ...walk('scripts')]) {
+    const r = spawnSync(process.execPath, ['--check', join(ROOT, f)], { encoding: 'utf8' });
+    assert.equal(r.status, 0, `${f} has a syntax error:\n${r.stderr}`);
+  }
+});

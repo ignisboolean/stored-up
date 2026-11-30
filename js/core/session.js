@@ -364,9 +364,12 @@ export function completeItem(doc, session, result, { today, rng = Math.random } 
       grade = it.type === 'recite' || it.hard ? result.override || gradeFromScore(score, t) : null;
       v = recordPractice(verse, { today, exercise, score, grade, extra: { repeat: true, ...refExtra } });
     } else if (it.role === 'address') {
-      grade = result.correct ? 'got' : 'missed';
-      v = recordPractice(verse, { today, exercise, score: result.correct ? 1 : 0, grade });
-      v.addressStats = { seen: v.addressStats.seen + 1, missed: v.addressStats.missed + (result.correct ? 0 : 1) };
+      // A right answer after a hint counts as Shaky, and the address stays "often missed".
+      grade = result.correct ? (result.hinted ? 'shaky' : 'got') : 'missed';
+      const s = result.correct ? (result.hinted ? 0.5 : 1) : 0;
+      v = recordPractice(verse, { today, exercise, score: s, grade, extra: result.hinted ? { hinted: true } : {} });
+      const missed = !result.correct || result.hinted ? 1 : 0;
+      v.addressStats = { seen: v.addressStats.seen + 1, missed: v.addressStats.missed + missed };
     }
     if (result.refSaid && it.role !== 'address') {
       v = { ...v, addressStats: { seen: v.addressStats.seen + 1, missed: v.addressStats.missed + (result.refCorrect ? 0 : 1) } };

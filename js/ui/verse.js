@@ -129,6 +129,7 @@ export function renderVerse(id) {
         h('p', { class: 'scripture' }, cur.text),
       ),
       h('section', { class: 'card' }, stats(cur, t)),
+      h('button', { class: 'btn btn-primary btn-big', onclick: () => go(`#/practice/${encodeURIComponent(id)}`) }, 'Practice now'),
       h(
         'section',
         { class: 'stack' },
@@ -169,7 +170,6 @@ export function renderVerse(id) {
       h(
         'div',
         { class: 'actions' },
-        h('button', { class: 'btn btn-primary btn-big', onclick: () => go(`#/practice/${encodeURIComponent(id)}`) }, 'Practice now'),
         h('div', { class: 'actions-row' },
           h('button', { class: 'btn', onclick: () => { editing = true; draw(); window.scrollTo(0, 0); } }, 'Edit'),
           h(

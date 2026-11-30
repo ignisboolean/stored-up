@@ -8,7 +8,10 @@ import { buildPool } from '../core/distractors.js';
 import { buildPick, buildBank, buildOrder, buildAddrRef, buildAddrText } from '../core/exercises.js';
 import { gradeFromScore } from '../core/matcher.js';
 import { opening } from '../core/text.js';
-import { renderRead, renderPick, renderBank, renderOrder, renderAddrRef, renderAddrText } from './exercises.js';
+import { slipsText } from '../core/exercises.js';
+
+const CONTENT_TYPES = new Set(['pick', 'bank', 'order', 'recite']);
+import { renderSayReference, renderRead, renderPick, renderBank, renderOrder, renderAddrRef, renderAddrText } from './exercises.js';
 import { renderRecite } from './recite.js';
 import { streakCelebration } from './celebrate.js';
 
@@ -83,6 +86,7 @@ export function renderSession({ practiceId = null } = {}) {
   };
 
   // ---------- one item ----------
+  let saidRefFor = null; // item id whose "Say the reference" screen was already shown
   const renderItem = () => {
     runCleanups();
     const s = getSession();
@@ -100,6 +104,15 @@ export function renderSession({ practiceId = null } = {}) {
     const body = h('div', { class: 'session-body' });
     fill(root, topBar(s.index / s.items.length), body);
     window.scrollTo(0, 0);
+
+    // "Say the reference" before exercises about the verse's content (not before
+    // address drills, where it would give the answer away).
+    if (CONTENT_TYPES.has(type) && doc.settings.sayReference !== false && saidRefFor !== it.id) {
+      return renderSayReference(body, verse, { quiet: s.quiet }, () => {
+        saidRefFor = it.id;
+        renderItem();
+      });
+    }
 
     const pool = buildPool(doc.verses, verse.id);
     const graded = it.role !== 'practice' && (it.type === 'recite' || it.hard); // word order standing in for recite
@@ -140,7 +153,10 @@ export function renderSession({ practiceId = null } = {}) {
     let msg = praise();
     let detail = null;
     if (type === 'addrRef' || type === 'addrText') {
-      if (!res.correct) {
+      if (res.correct && res.hinted) {
+        tone = 'warn';
+        msg = `Right — with a hint. It’s ${verse.reference}.`;
+      } else if (!res.correct) {
         tone = 'bad';
         msg = type === 'addrRef' ? `It’s ${verse.reference}.` : `${verse.reference} is:`;
         detail = h('p', { class: 'detail scripture' }, type === 'addrRef' ? opening(verse.text, 12) : verse.text);
@@ -164,7 +180,7 @@ export function renderSession({ practiceId = null } = {}) {
         tone = 'warn';
         msg = 'Good effort — we’ll do this one once more.';
       } else {
-        msg = `Done — ${res.errors} slip${res.errors === 1 ? '' : 's'}.`;
+        msg = `Done — ${slipsText(res.slips ?? res.errors, res.hints || 0)}.`;
       }
     }
     body.classList.add('has-banner');

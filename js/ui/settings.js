@@ -5,7 +5,7 @@ import { daysBetween } from '../core/dates.js';
 import { validateImport, mergeDocs } from '../core/backup.js';
 import { migrate } from '../storage.js';
 import { exportBackup, copyBackup } from './backup-ui.js';
-import { speechSupported } from './voice.js';
+import { speechSupported, voiceLog, isIOS } from './voice.js';
 import { VERSION } from '../version.js';
 
 function pctInput(value, onChange) {
@@ -130,6 +130,35 @@ function backupSection() {
   );
 }
 
+/** Recent speech-recognition events (this app session only) for troubleshooting. */
+function voiceDiagnostics() {
+  const pre = h('pre', { class: 'voice-log' });
+  const refresh = () => {
+    const lines = voiceLog();
+    const head = `speech API: ${speechSupported() ? 'yes' : 'no'} · iOS: ${isIOS() ? 'yes' : 'no'} · standalone: ${window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone ? 'yes' : 'no'}`;
+    pre.textContent = [head, ...(lines.length ? lines : ['(no voice events yet — try a recite item first)'])].join('\n');
+  };
+  refresh();
+  return h(
+    'details',
+    { class: 'setting col', ontoggle: refresh },
+    h('summary', { class: 'muted small' }, 'Voice log (for troubleshooting)'),
+    pre,
+    h('button', {
+      class: 'btn btn-small',
+      onclick: async () => {
+        refresh();
+        try {
+          await navigator.clipboard.writeText(pre.textContent);
+          toast('Voice log copied.');
+        } catch {
+          toast('Couldn’t copy — take a screenshot instead.');
+        }
+      },
+    }, 'Copy voice log'),
+  );
+}
+
 export function renderSettings() {
   const s = getDoc().settings;
   const save = (patch) => updateSettings(patch);
@@ -173,6 +202,7 @@ export function renderSettings() {
       h('div', { class: 'setting' }, h('span', null, 'Max reviews per day'), stepper(s.maxReviewsPerDay, { min: 10, max: 200, step: 10, onChange: (v) => save({ maxReviewsPerDay: v }) })),
       h('div', { class: 'setting' }, h('span', null, 'Default translation'), trIn),
       h('div', { class: 'setting' }, toggleRow('Quiet mode by default', s.quietDefault, (v) => save({ quietDefault: v }), 'Swap reciting aloud for word order.')),
+      h('div', { class: 'setting' }, toggleRow('Say the reference first', s.sayReference !== false, (v) => save({ sayReference: v }), 'Before each exercise about a verse, say its reference out loud.')),
     ),
 
     h('h3', { class: 'section-title' }, 'Voice'),
@@ -204,6 +234,7 @@ export function renderSettings() {
           },
         }, 'Re-test auto detection'),
       ),
+      voiceDiagnostics(),
     ),
 
     h('h3', { class: 'section-title' }, 'Grading'),

@@ -23,6 +23,7 @@ export function defaultSettings() {
     voiceDetected: null, // what 'auto' found works on this device: 'speech' | 'keyboard' | null
     voiceTimeouts: 0, // consecutive 'no result' timeouts in auto mode
     quietDefault: false,
+    sayReference: true, // "Say the reference" screen before content exercises
     thresholds: { got: 0.95, shaky: 0.8, learnPass: 0.9 },
     lastBackup: null,
   };

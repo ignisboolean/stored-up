@@ -140,3 +140,26 @@ test('address drill (b): verse openings, distinct', () => {
   assert.equal(ex.reference, formatReference(eph.ref));
   // Eph 2:10 and John 3:16 both begin "For" — openings still distinct
 });
+
+test('hints: first letter, first-letters view, 50/50, score cap, slips text', async () => {
+  const { firstLetterHint, firstLetters, optionsToRemove, capHintedScore, slipsText } = await import('../js/core/exercises.js');
+  assert.equal(firstLetterHint('workmanship,'), 'w…');
+  assert.equal(firstLetterHint('“Christ'), 'C…');
+  assert.equal(firstLetters('For we are his workmanship, created in Christ Jesus'), 'F w a h w, c i C J');
+  assert.equal(firstLetters('“Come to me,” he said.'), '“C t m,” h s.');
+  const opts = ['grace', 'faith', 'mercy', 'glory'];
+  for (let seed = 1; seed < 20; seed++) {
+    const gone = optionsToRemove(opts, (o) => o === 'grace', seededRandom(seed));
+    assert.equal(gone.length, 2);
+    assert.ok(!gone.includes('grace'));
+    assert.equal(new Set(gone).size, 2);
+  }
+  // never removes everything but the answer when only 2 options
+  assert.equal(optionsToRemove(['a', 'b'], (o) => o === 'a').length, 0);
+  assert.ok(capHintedScore(1, { got: 0.95, learnPass: 0.9 }) < 0.95);
+  assert.ok(capHintedScore(1, { got: 0.95, learnPass: 0.9 }) >= 0.9);
+  assert.ok(capHintedScore(1, { got: 0.95, learnPass: 0.9 }, { learn: true }) < 0.9);
+  assert.equal(capHintedScore(0.5, { got: 0.95 }), 0.5);
+  assert.equal(slipsText(1, 2), '1 slip, 2 hints');
+  assert.equal(slipsText(0, 0), '');
+});

@@ -235,3 +235,18 @@ test('extra practice uses least recently seen verses and only reschedules misses
   }
   assert.ok(d.verses.every((v) => v.dueDate === addDays(TODAY, 5)));
 });
+
+test('address drill answered with a hint counts as Shaky and as a missed address', () => {
+  let doc = reviewDoc({ due: 0, fresh: 0, extraReview: 0 });
+  doc.verses = refs.slice(0, 5).map((r, i) => makeVerse(r, { id: `a${i}`, stage: 'review', intervalDays: 5, dueDate: TODAY }));
+  doc = { ...doc, session: newSession(doc, TODAY, { rng: seededRandom(4) }) };
+  let it;
+  while ((it = doc.session.items[doc.session.index]).role !== 'address') {
+    doc = completeItem(doc, doc.session, { score: 1 }, { today: TODAY }).doc;
+  }
+  const r = completeItem(doc, doc.session, { correct: true, hinted: true }, { today: TODAY });
+  assert.equal(r.grade, 'shaky');
+  const v = r.doc.verses.find((x) => x.id === it.verseId);
+  assert.deepEqual(v.addressStats, { seen: 1, missed: 1 });
+  assert.equal(v.history.at(-1).score, 0.5);
+});

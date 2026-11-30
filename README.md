@@ -97,6 +97,22 @@ If you'd rather have a gentle nudge than an automatic open, choose **Run After C
 - Progress is saved after every item. Close the app mid-session and it resumes, but only on the same day.
 - **Can't talk right now** (on the session start screen) swaps every recite item for word order with distractor tiles.
 
+### Say the reference
+Before every exercise about a verse's content (pick-a-word, word bank, word order, recite), a short screen shows the reference large and asks you to say it out loud, then tap **I said it**. There's no mic and no grading. The point is to say the address often enough that you always know which verse you're working on. It's skipped before the address drills (it would give the answer away). In quiet mode it asks you to read the reference to yourself. Turn it off in Settings → Practice → *Say the reference first*.
+
+### Hints
+Every exercise has a 💡 hint, and using one costs a little so the schedule stays honest:
+
+| Exercise | Hint | Cost |
+|---|---|---|
+| Pick-a-word | 1st: first letter in the blank · 2nd: removes two wrong options | ½ slip each |
+| Word bank | 1st: first letter in the blank · 2nd: highlights the right tile | ½ slip each |
+| Word order | highlights the next tile | ½ slip each |
+| Address drills | removes two wrong options | a right answer counts as Shaky, and the address keeps coming up |
+| Recite | **Peek next word** (that word counts as missed) · **First letters** ("F w a h w, c i C J…") | first letters caps a review at Shaky, and a new verse can't pass with them (Retry without letters to pass) |
+
+Slips and hints both count toward the "more than 30% errors → repeat the step" rule for new verses.
+
 ### Learning ladder (new verses)
 Read → Pick-a-word (light) → Word bank → Word order → Recite. Reciting at 90% or better moves the verse into review with a 1-day interval. Otherwise it stays in learning and starts again at Word bank tomorrow. If more than 30% of a step's items are wrong, that step repeats once later in the session.
 
@@ -116,6 +132,8 @@ Both texts are normalized: case, accents, punctuation and apostrophes are ignore
 
 ### Voice
 - **Auto** (default): uses the Web Speech API if the browser has it, starting only when you tap the mic. If the API is missing, throws, reports `not-allowed`/`service-not-allowed`/`audio-capture`, or hears nothing for about 6 seconds, the app switches to keyboard dictation. A hard error is remembered at once; "heard nothing" is remembered after 2 tries in a row. Settings → Voice → **Re-test auto detection** clears what it remembered.
+- **iOS pauses:** iOS ends recognition whenever you pause, and restarting it without a tap (or before the previous run has fully ended) can leave Safari's speech service stuck until the app is reopened. So on iOS the recitation **pauses** at that point ("tap the microphone to keep going"), and the mic button waits until the previous recognizer has completely stopped. Only one recognizer ever runs at a time. Other browsers restart automatically after a short delay.
+- **Voice log**: Settings → Voice → *Voice log* lists recent speech events (start, results, errors, end) for troubleshooting, with a Copy button. It's kept in memory only and cleared when the app closes.
 - **Keyboard**: a large text box. Tap the 🎤 on the iPhone keyboard and recite, then tap Done.
 - Both modes show a live "% matched" bar.
 

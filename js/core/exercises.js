@@ -1,7 +1,7 @@
 // Pure builders for exercise content. The UI renders these and reports
 // errors; nothing here touches the DOM.
 
-import { splitWords, coreOf, normalizeWord, pickKeyWords, opening } from './text.js';
+import { splitWords, coreOf, splitCore, normalizeWord, pickKeyWords, opening } from './text.js';
 import { pickDistractors } from './distractors.js';
 import { shuffle } from './random.js';
 import { formatReference, refKey } from './reference.js';
@@ -209,4 +209,53 @@ export function buildAddrText(target, verses, rng = Math.random, { options: coun
   }
   const opts = chosen.map((v, i) => ({ id: v.id, text: openings[i] }));
   return { type: 'addrText', verseId: target.id, reference: formatReference(target.ref), answerId: target.id, options: shuffle(opts, rng) };
+}
+
+// ---------- hints ----------
+
+/** Cost of one hint, in slips (errors). */
+export const HINT_COST = 0.5;
+
+/** "workmanship" -> "w…" (keeps a leading capital). */
+export function firstLetterHint(word) {
+  const core = coreOf(word);
+  const m = /[\p{L}\p{N}]/u.exec(core);
+  return m ? `${m[0]}…` : '…';
+}
+
+/**
+ * First-letter view of a verse: each word becomes its first letter, keeping
+ * punctuation. "For we are his workmanship, created" -> "F w a h w, c"
+ */
+export function firstLetters(text) {
+  return splitWords(text)
+    .map((w) => {
+      const { pre, core, post } = splitCore(w);
+      const m = /[\p{L}\p{N}]/u.exec(core);
+      return m ? `${pre}${m[0]}${post}` : w;
+    })
+    .join(' ');
+}
+
+/** 50/50: which two wrong options to remove. Returns the options to remove. */
+export function optionsToRemove(options, isAnswer, rng = Math.random, count = 2) {
+  const wrong = options.filter((o) => !isAnswer(o));
+  return shuffle(wrong, rng).slice(0, Math.min(count, Math.max(0, wrong.length - 1)));
+}
+
+/**
+ * A recitation done with the first-letters hint can't count as "Got it" in a
+ * review, and can't pass the learning step for a new verse.
+ */
+export function capHintedScore(score, thresholds, { learn = false } = {}) {
+  const limit = learn ? thresholds.learnPass : thresholds.got;
+  return Math.min(score, Math.max(0, limit - 0.001));
+}
+
+/** Summary like "1 slip, 2 hints" (empty when neither). */
+export function slipsText(slips, hints) {
+  const parts = [];
+  if (slips) parts.push(`${slips} slip${slips === 1 ? '' : 's'}`);
+  if (hints) parts.push(`${hints} hint${hints === 1 ? '' : 's'}`);
+  return parts.join(', ');
 }
